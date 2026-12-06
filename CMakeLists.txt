@@ -34,22 +34,29 @@ FetchContent_MakeAvailable(hmfocx)
 FetchContent_MakeAvailable(flJson)
 
 
-# 实现文件
-file(GLOB T_CORE_SRC "src/core/*.c")
-set(T_MAIN_SRC "src/main.c")
+file(GLOB TKS_CORE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/*.c") # 核心文件
+file(GLOB TKS_CMD "${CMAKE_CURRENT_SOURCE_DIR}/src/cmd/*.c") # 解析命令行文件
+file(GLOB TKS_ERROR "${CMAKE_CURRENT_SOURCE_DIR}/src/error/*.c") # 错误信息文件
+
+# 入口文件
+set(TKS_MAIN "${CMAKE_CURRENT_SOURCE_DIR}/src/main.c")
 
 
 # 构建 `tasks` 可执行文件
-add_executable(tasks)
-target_sources(tasks
+add_executable(tks)
+target_sources(tks
     PRIVATE
-        ${T_CORE_SRC}
+        ${TKS_CORE}
     PRIVATE
-        ${T_MAIN_SRC}
+        ${TKS_CMD}
+    PRIVATE
+        ${TKS_ERROR}
+    PRIVATE
+        ${TKS_MAIN}
 )
 
 # 链接 hmfocx 和 flJson
-target_link_libraries(tasks
+target_link_libraries(tks
     PRIVATE 
         hmfocx
     PRIVATE
