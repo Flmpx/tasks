@@ -1,9 +1,11 @@
-#include "init.h"
+#include "../include/init.h"
+#include "../../core/include/file.h"
+
+#include <hm_arr.h>
+
 #include <sys/stat.h>
 #include <stdio.h>
 #include <errno.h>
-#include <hm_arr.h>
-#include "../core/file.h"
 
 /* 初始化 */
 enum ret cmd_init() {

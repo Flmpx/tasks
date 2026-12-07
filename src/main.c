@@ -1,15 +1,15 @@
+#include "cmd/include/ls.h"
+#include "cmd/include/complete.h"
+#include "cmd/include/create.h"
+#include "cmd/include/del.h"
+#include "cmd/include/uncomplete.h"
+#include "cmd/include/init.h"
+#include "core/include/error.h"
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 
-#include "cmd/ls.h"
-#include "cmd/complete.h"
-#include "cmd/create.h"
-#include "cmd/del.h"
-#include "cmd/uncomplete.h"
-#include "cmd/init.h"
-
-#include "error/error.h"
 
 void cmd_help(FILE* out) {
     fprintf(out, "Usage: tks [ls|del|init|create|complete|complete]\n");

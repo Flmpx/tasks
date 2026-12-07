@@ -1,7 +1,8 @@
 #ifndef TKS_CORE_TK_H
 #define TKS_CORE_TK_H
 
-#include "../config.h"
+#include "../../config.h"
+
 #include <time.h>
 
 /* 任务的状态 */

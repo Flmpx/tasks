@@ -1,4 +1,5 @@
-#include "tk.h"
+#include "../include/tk.h"
+
 #include <stdlib.h>
 
 int MAX_NO = 0;

@@ -1,12 +1,12 @@
-#include <stdlib.h>
-#include <string.h>
-#include <time.h>
+#include "../include/ls.h"
+#include "../../core/include/file.h"
+#include "../../core/include/tk.h"
 
 #include <hm_set.h>
 
-#include "ls.h"
-#include "../core/file.h"
-#include "../core/tk.h"
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
 
 static const size_t mod = 1000000009;
 static const size_t base = 131;

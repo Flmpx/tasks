@@ -1,4 +1,5 @@
-#include "error.h"
+#include "../include/error.h"
+
 #include <stdlib.h>
 
 /* 获取错误码对应的错误信息 */

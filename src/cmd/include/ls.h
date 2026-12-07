@@ -1,7 +1,7 @@
 #ifndef TKS_CMD_LS_H
 #define TKS_CMD_LS_H
 
-#include "../config.h"
+#include "../../config.h"
 
 enum ret cmd_ls(char* argv[]);
 

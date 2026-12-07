@@ -22,9 +22,8 @@ FetchContent_MakeAvailable(hmfocx)
 FetchContent_MakeAvailable(flJson)
 
 
-file(GLOB TKS_CORE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/*.c") # 核心文件
-file(GLOB TKS_CMD "${CMAKE_CURRENT_SOURCE_DIR}/src/cmd/*.c") # 解析命令行文件
-file(GLOB TKS_ERROR "${CMAKE_CURRENT_SOURCE_DIR}/src/error/*.c") # 错误信息文件
+file(GLOB TKS_CORE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/src/*.c") # 核心文件
+file(GLOB TKS_CMD "${CMAKE_CURRENT_SOURCE_DIR}/src/cmd/src/*.c") # 解析命令行文件
 
 set(TKS_MAIN "${CMAKE_CURRENT_SOURCE_DIR}/src/main.c") # 入口文件
 
@@ -36,8 +35,6 @@ target_sources(tks
         ${TKS_CORE}
     PRIVATE
         ${TKS_CMD}
-    PRIVATE
-        ${TKS_ERROR}
     PRIVATE
         ${TKS_MAIN}
 )
