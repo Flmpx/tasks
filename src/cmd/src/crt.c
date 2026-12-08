@@ -1,18 +1,18 @@
 #include "../../core/include/file.h"
 #include "../../core/include/tk.h"
-#include "../include/create.h"
+#include "../include/crt.h"
 
 #include <hm_str.h>
 
 #include <stdlib.h>
 #include <string.h>
 
-/* 打印create命令的帮助信息 */
-static void cmd_create_help(FILE* out) {
-    fprintf(out, "Usage[create]: tks create [tag] [title|{null}] [content|{null}]\n");
-    fprintf(out, "                           tag -- the tag of new task\n");
-    fprintf(out, "                           title -- the title of new task\n");
-    fprintf(out, "                           content -- the content of new task\n");
+/* 打印 `crt` 命令的帮助信息 */
+static void cmd_crt_help(FILE* out) {
+    fprintf(out, "Usage[crt]: tks crt [tag] [title|{null}] [content|{null}]\n");
+    fprintf(out, "                     tag -- the tag of new task\n");
+    fprintf(out, "                     title -- the title of new task\n");
+    fprintf(out, "                     content -- the content of new task\n");
 }
 
 /**
@@ -40,7 +40,7 @@ static char* get_s(char stop) {
 }
 
 /* 根据命令行内容或者输入的内容将新任务添加至 `任务数组 tks` */
-static enum ret cmd_create_tag(hm_arr* tks, char* argv[]) {
+static enum ret cmd_crt_tag(hm_arr* tks, char* argv[]) {
     enum ret ret = ret_suc;
 
     struct tk* tk = tk_new();
@@ -106,8 +106,8 @@ static enum ret cmd_create_tag(hm_arr* tks, char* argv[]) {
     return ret_suc;
 }
 
-/* 解析 `tks create` */
-enum ret cmd_create(char* argv[]) {
+/* 解析 `tks crt` */
+enum ret cmd_crt(char* argv[]) {
     enum ret ret = ret_suc;
     
     hm_arr tks;
@@ -120,12 +120,12 @@ enum ret cmd_create(char* argv[]) {
     }
 
     if (argv[1] == NULL) {
-        cmd_create_help(stderr);
+        cmd_crt_help(stderr);
         ret = ret_cmd;
     } else if (strcmp(argv[1], "--help") == 0) {
-        cmd_create_help(stdout);
+        cmd_crt_help(stdout);
     } else {
-        ret = cmd_create_tag(&tks, argv + 1);
+        ret = cmd_crt_tag(&tks, argv + 1);
     }
 
     hm_arr_free(&tks);

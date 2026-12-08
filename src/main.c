@@ -1,8 +1,8 @@
 #include "cmd/include/ls.h"
-#include "cmd/include/complete.h"
-#include "cmd/include/create.h"
+#include "cmd/include/com.h"
+#include "cmd/include/crt.h"
 #include "cmd/include/del.h"
-#include "cmd/include/uncomplete.h"
+#include "cmd/include/uncom.h"
 #include "cmd/include/init.h"
 #include "core/include/error.h"
 
@@ -12,13 +12,13 @@
 
 
 void cmd_help(FILE* out) {
-    fprintf(out, "Usage: tks [ls|del|init|create|complete|complete]\n");
-    fprintf(out, "            ls -- list all tags or tasks\n");
-    fprintf(out, "            del -- del a task\n");
+    fprintf(out, "Usage: tks [ls|del|init|crt|com|uncom]\n");
     fprintf(out, "            init -- initial the data\n");
-    fprintf(out, "            create -- create a task\n");
-    fprintf(out, "            complete -- change a task's status to `complete`\n");
-    fprintf(out, "            uncomplete -- change a task's status to `ing`\n");
+    fprintf(out, "            ls -- list all tags or tasks\n");
+    fprintf(out, "            crt -- crt a task\n");
+    fprintf(out, "            com -- change a task's status to `complete`\n");
+    fprintf(out, "            uncom -- change a task's status to `ing`\n");
+    fprintf(out, "            del -- del a task\n");
 }
 
 int main(int argc, char* argv[]) {
@@ -33,14 +33,14 @@ int main(int argc, char* argv[]) {
     } else if (strcmp(argv[1], "del") == 0) {
         ret = cmd_del(argv + 1);
 
-    } else if (strcmp(argv[1], "create") == 0) {
-        ret = cmd_create(argv + 1);
+    } else if (strcmp(argv[1], "crt") == 0) {
+        ret = cmd_crt(argv + 1);
 
-    } else if (strcmp(argv[1], "complete") == 0) {
-        ret = cmd_complete(argv + 1);
+    } else if (strcmp(argv[1], "com") == 0) {
+        ret = cmd_com(argv + 1);
 
-    } else if (strcmp(argv[1], "uncomplete") == 0) {
-        ret = cmd_uncomplete(argv + 1);
+    } else if (strcmp(argv[1], "uncom") == 0) {
+        ret = cmd_uncom(argv + 1);
 
     } else if (strcmp(argv[1], "init") == 0) {
         ret = cmd_init();

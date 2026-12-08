@@ -24,6 +24,7 @@ FetchContent_MakeAvailable(flJson)
 
 file(GLOB TKS_CORE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/src/*.c") # 核心文件
 file(GLOB TKS_CMD "${CMAKE_CURRENT_SOURCE_DIR}/src/cmd/src/*.c") # 解析命令行文件
+file(GLOB TKS_TOOLS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/src/*.c") # 工具函数文件
 
 set(TKS_MAIN "${CMAKE_CURRENT_SOURCE_DIR}/src/main.c") # 入口文件
 
@@ -35,6 +36,8 @@ target_sources(tks
         ${TKS_CORE}
     PRIVATE
         ${TKS_CMD}
+    PRIVATE
+        ${TKS_TOOLS}
     PRIVATE
         ${TKS_MAIN}
 )

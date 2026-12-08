@@ -1,6 +1,7 @@
 #include "../include/ls.h"
 #include "../../core/include/file.h"
 #include "../../core/include/tk.h"
+#include "../../tools/include/ptk.h"
 
 #include <hm_set.h>
 
@@ -36,38 +37,16 @@ static enum ret cmd_ls_tag(hm_arr* tks, const char* tag) {
    for (int i = 0; i < tks_size; i++) {
         struct tk* tk = hm_arr_get(tks, i);
         if (tk->stat == tk_stat_ing && strcmp(tk->tag, tag) == 0) {
-            struct tm time = *localtime(&(tk->create_time));
-
-            printf("○ %04d-%02d-%02d %02d:%02d:%02d ○ %d ○\n", time.tm_year + 1900, 
-                                                         time.tm_mon,
-                                                         time.tm_mday,
-                                                         time.tm_hour, 
-                                                         time.tm_min,
-                                                         time.tm_sec,
-                                                         tk->No);
-
-            printf("○ %s ○\n", tk->title);
-            
-            printf("%s\n\n", tk->content);
+            ptk(tk);
+            printf("\n");
         }
    }
 
    for (int i = 0; i < tks_size; i++) {
         struct tk* tk = hm_arr_get(tks, i);
         if (tk->stat == tk_stat_com && strcmp(tk->tag, tag) == 0) {
-            struct tm time = *localtime(&(tk->create_time));
-
-            printf("● %04d-%02d-%02d %d:%d:%d ● %d ●\n", time.tm_year + 1900, 
-                                                         time.tm_mon,
-                                                         time.tm_mday,
-                                                         time.tm_hour, 
-                                                         time.tm_min,
-                                                         time.tm_sec,
-                                                         tk->No);
-
-            printf("● %s ●\n", tk->title);
-            
-            printf("%s\n\n", tk->content);
+            ptk(tk);
+            printf("\n");
         }
    }
 
