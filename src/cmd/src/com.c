@@ -88,6 +88,13 @@ enum ret cmd_com(int argc, char* argv[]) {
         goto clean;
     }
 
+    if (No == NULL) {
+        printf("Miss option [-n]\n");
+        cmd_com_help(stderr);
+        ret = ret_cmd;
+        goto clean;
+    }
+
     ret = change_stat(&tks, No);
     if (ret != ret_suc) {
         goto clean;

@@ -17,6 +17,7 @@
 static void cmd_del_help(FILE* out) {
     fprintf(out, "Usage[del]: tks del [-n <No>]\n");
     fprintf(out, "                    [-n <No>] -- the unique number of a task\n");
+    fprintf(out, "                    [-y] -- del task without question\n");
 }
 
 /* 将指定 `序号 No` 的任务删除 */
