@@ -12,10 +12,6 @@
 static enum ret load_tk(struct tk* tk, flJson* j_tk) {
     
     /* 获取对应字段的JSON节点 */
-    flJson* j_title = flJsonObject_Get(j_tk, "title");
-    if (j_title == NULL) {
-        return ret_de;
-    }
     flJson* j_No = flJsonObject_Get(j_tk, "No");
     if (j_No == NULL) {
         return ret_de;
@@ -39,14 +35,6 @@ static enum ret load_tk(struct tk* tk, flJson* j_tk) {
 
 
     /* 将各个字段的JSON节点数据写入 tk 中 */
-    const char* title = flJsonString_Get(j_title);
-    if (title == NULL) {
-        return ret_de;
-    }
-    if ((tk->title = strdup(title)) == NULL) {
-        return ret_mem;
-    } 
-
     long long* No = flJsonLL_Get(j_No);
     if (No == NULL) {
         return ret_de;
@@ -203,10 +191,6 @@ enum ret load(hm_arr* tks, const char* filename) {
 
 /* 将 `tk` 中的内容加载至JSON中 `tasks` 字段中的一项 */
 static enum ret save_tk(flJson* j_tk, struct tk* tk) {
-    if (flJsonObject_AddS(j_tk, "title", tk->title) != flRet_Suc) {
-        return ret_mem;
-    }
-    
     if (flJsonObject_AddL(j_tk, "No", tk->No) != flRet_Suc) {
         return ret_mem;
     }

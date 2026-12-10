@@ -28,36 +28,33 @@ int main(int argc, char* argv[]) {
         cmd_help(stderr);
         exit(EXIT_FAILURE);
     } else if (strcmp(argv[1], "ls") == 0) {
-        ret = cmd_ls(argv + 1);
+        ret = cmd_ls(argc - 1, argv + 1);
 
     } else if (strcmp(argv[1], "del") == 0) {
-        ret = cmd_del(argv + 1);
+        ret = cmd_del(argc - 1, argv + 1);
 
     } else if (strcmp(argv[1], "crt") == 0) {
-        ret = cmd_crt(argv + 1);
+        ret = cmd_crt(argc - 1, argv + 1);
 
     } else if (strcmp(argv[1], "com") == 0) {
-        ret = cmd_com(argv + 1);
+        ret = cmd_com(argc - 1, argv + 1);
 
     } else if (strcmp(argv[1], "uncom") == 0) {
-        ret = cmd_uncom(argv + 1);
+        ret = cmd_uncom(argc - 1, argv + 1);
 
     } else if (strcmp(argv[1], "init") == 0) {
         ret = cmd_init();
 
-    } else if (strcmp(argv[1], "--help") == 0) {
-        cmd_help(stdout);
-        exit(EXIT_SUCCESS);
     } else {
-        fprintf(stderr, "Unknown command --- %s\n", argv[1]);
+        fprintf(stderr, "Unknown command [%s]\n", argv[1]);
         cmd_help(stderr);
         exit(EXIT_FAILURE);
     }
 
     if (ret != ret_suc) {
-        fprintf(stderr, COLOR_RED "Error Generate ---------- %s" COLOR_RESET "\n", get_error_s(ret));
+        fprintf(stderr, COLOR_RED "Error: %s" COLOR_RESET "\n", get_error_s(ret));
         exit(EXIT_FAILURE);
+    } else {
+        exit(EXIT_SUCCESS);
     }
-
-    return 0;
 }

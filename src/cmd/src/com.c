@@ -8,24 +8,25 @@
 #include <hm_arr.h>
 
 #include <string.h>
+#include <unistd.h>
 
 /* 打印 `com` 的帮助信息 */
 static void cmd_com_help(FILE* out) {
-    fprintf(out, "Usage[com]: tks com [No]\n");
-    fprintf(out, "                     No -- the unique number of a task\n");
+    fprintf(out, "Usage[com]: tks com [-n <No>]\n");
+    fprintf(out, "                    [-n <No>] -- the unique number of a task\n");
 }
 
 /* 将指定 `序号 No` 任务的状态改成 `已完成` */
-static enum ret cmd_com_No(hm_arr* tks, const char* arg) {
+static enum ret change_stat(hm_arr* tks, const char* arg) {
     enum ret ret = ret_suc;
     
     int No = -1;
     ret = get_int(arg, &No);
     if (ret != ret_suc) {
         if (ret == ret_nrange) {
-            printf("`%s` is overflow\n", arg);
+            printf("[%s] is overflow\n", arg);
         } else if (ret == ret_ernum) {
-            printf("`%s` is not a number\n", arg);
+            printf("[%s] isn't a number\n", arg);
         }
         return ret;
     }
@@ -42,13 +43,13 @@ static enum ret cmd_com_No(hm_arr* tks, const char* arg) {
         return ret;
     }
     
-    ptk(tk);
+    ptk(tk, true);
 
     return ret_suc;
 }
 
 /* 解析 `tks com` */
-enum ret cmd_com(char* argv[]) {
+enum ret cmd_com(int argc, char* argv[]) {
     enum ret ret = ret_suc;
 
     hm_arr tks;
@@ -59,15 +60,40 @@ enum ret cmd_com(char* argv[]) {
         return ret;
     }
 
-    if (argv[1] == NULL) {
-        cmd_com_help(stderr);
-        ret = ret_cmd;
-    } else if (strcmp(argv[1], "--help") == 0) {
-        cmd_com_help(stdout);
-    } else {
-        ret = cmd_com_No(&tks, argv[1]);
+    char* No = NULL;
+    char opt;
+    while ((opt = getopt(argc, argv, ":n:")) != -1) {
+        switch (opt) {
+            case 'n': No = optarg; break;
+            case '?': {
+                printf("Unknown option [%c]\n", optopt);
+                cmd_com_help(stderr);
+                ret = ret_cmd;
+                goto clean;
+            }
+
+            case ':': {
+                printf("[-%c] missing argument\n", optopt);
+                cmd_com_help(stderr);
+                ret = ret_cmd;
+                goto clean;
+            }
+        }
     }
 
+    if (optind < argc) {
+        printf("Unknown argument [%s]\n", argv[optind]);
+        cmd_com_help(stderr);
+        ret = ret_cmd;
+        goto clean;
+    }
+
+    ret = change_stat(&tks, No);
+    if (ret != ret_suc) {
+        goto clean;
+    }
+
+clean:
     hm_arr_free(&tks);
 
     return ret;

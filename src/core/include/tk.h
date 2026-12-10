@@ -19,7 +19,6 @@ extern int MAX_NO;
 /* 任务 */
 struct tk {
     char* content;          // 内容
-    char* title;            // 任务标题
     char* tag;              // 标签
     time_t create_time;     // 创建时间
     int No;                 // 序号, 必须唯一

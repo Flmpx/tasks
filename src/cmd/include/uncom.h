@@ -3,6 +3,6 @@
 
 #include "../../config.h"
 
-enum ret cmd_uncom(char* argv[]);
+enum ret cmd_uncom(int argc, char* argv[]);
 
 #endif

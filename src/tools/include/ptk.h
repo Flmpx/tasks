@@ -4,7 +4,9 @@
 #include "../../config.h"
 #include "../../core/include/tk.h"
 
-void ptk(struct tk* tk);
+#include <stdbool.h>
+
+void ptk(struct tk* tk, bool show_info);
 
 
 #endif

@@ -3,11 +3,12 @@
 #include "../../core/include/tk.h"
 #include "../../tools/include/ptk.h"
 
-#include <hm_set.h>
+#include <hm_map.h>
 
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <unistd.h>
 
 static const size_t mod = 1000000009;
 static const size_t base = 131;
@@ -24,62 +25,77 @@ static size_t hash(const void* ptr) {
 
 /* 打印 `ls` 的帮助信息 */
 static void cmd_ls_help(FILE* out) {
-    fprintf(out, "Usage[ls]: tks ls [tag|{null}]\n");
-    fprintf(out, "                   tag -- list all tasks of this tag\n");
-    fprintf(out, "                   {null} -- list all tags\n");
+    fprintf(out, "Usage[ls]: tks ls [-t <tag> [-a]] [-i]\n");
+    fprintf(out, "                  -i -- print basic info when list tags or tasks of tag\n");
+    fprintf(out, "                  [-t <tag>] -- list uncomplet tasks of tag\n");
+    fprintf(out, "                  [-a] -- list all tasks(with complete) of tag\n");
 }
 
 /* 显示指定标签的所有任务 (包括 `已完成` 和 `未完成`) */
-static enum ret cmd_ls_tag(hm_arr* tks, const char* tag) {
-   size_t tks_size = hm_arr_size(tks);
+static enum ret cmd_ls_tag(hm_arr* tks, const char* tag, bool show_all, bool show_info) {
+    size_t tks_size = hm_arr_size(tks);
 
-   /* Print Ing */
-   for (int i = 0; i < tks_size; i++) {
+    /* Print Ing */
+    for (int i = 0; i < tks_size; i++) {
         struct tk* tk = hm_arr_get(tks, i);
         if (tk->stat == tk_stat_ing && strcmp(tk->tag, tag) == 0) {
-            ptk(tk);
+            ptk(tk, show_info);
             printf("\n");
         }
-   }
+    }
 
-   for (int i = 0; i < tks_size; i++) {
-        struct tk* tk = hm_arr_get(tks, i);
-        if (tk->stat == tk_stat_com && strcmp(tk->tag, tag) == 0) {
-            ptk(tk);
-            printf("\n");
+    if (show_all) {
+        for (int i = 0; i < tks_size; i++) {
+            struct tk* tk = hm_arr_get(tks, i);
+            if (tk->stat == tk_stat_com && strcmp(tk->tag, tag) == 0) {
+                ptk(tk, show_info);
+                printf("\n");
+            }
         }
-   }
+    }
+        
 
-   return ret_suc;
+    return ret_suc;
 }   
 
 /* 显示所有标签 */
-static enum ret cmd_ls_tags(hm_arr* tks) {
-    hm_set set;
-    hm_set_init(&set, hash, (hm_cmp)strcmp, NULL);
+static enum ret cmd_ls_tags(hm_arr* tks, bool show_info) {
+    hm_map map;
+    hm_map_init(&map, hash, (hm_cmp)strcmp, NULL, NULL);
 
     size_t tks_size = hm_arr_size(tks);
     for (int i = 0; i < tks_size; i++) {
         struct tk* tk = hm_arr_get(tks, i);
-        hm_set_ret ret = hm_set_insert(&set, tk->tag);
+        hm_map_ret ret = hm_map_insert(&map, tk->tag, 0);
 
         /* 重复不算错误 */
-        if (ret != hm_set_ret_suc && ret != hm_set_ret_existed) {
-            hm_set_free(&set);
-
+        if (ret != hm_map_ret_suc && ret != hm_map_ret_existed) {
+            hm_map_free(&map);
             return ret_mem;
+        }
+
+        if (tk->stat == tk_stat_ing) {
+            hm_map_entry* e = hm_map_get_entry(&map, tk->tag);
+            e->val++;
         }
     }
 
-    hm_set_iter it;
-    hm_set_iter_init(&it, &set);
+    hm_map_iter it;
+    hm_map_iter_init(&it, &map);
 
-    printf(COLOR_GREEN);
     bool has_tag = false;
-    while (hm_set_iter_has_cur(&it)) {
+    while (hm_map_iter_has_cur(&it)) {
         has_tag = true;
-        const char* tag = hm_set_iter_cur(&it).key;
-
+        hm_map_entry e = hm_map_iter_cur(&it);
+        const char* tag = e.key;
+        
+        if (show_info) {
+            int ing = (int)e.val;
+            printf(COLOR_YELLOW);
+            printf("%5d   ", ing);
+        }
+        
+        printf(COLOR_GREEN);
         /* 有空格需要打印引号 */
         if (strchr(tag, ' ') != NULL) {
             printf("\"%s\" ", tag);
@@ -87,21 +103,25 @@ static enum ret cmd_ls_tags(hm_arr* tks) {
             printf("%s ", tag);
         }
 
-        hm_set_iter_move_next(&it);
+        if (show_info) {
+            printf("\n");
+        }
+
+        hm_map_iter_move_next(&it);
     }
     printf(COLOR_RESET);
-    if (has_tag) {
+
+    if (has_tag && !show_info) {
         printf("\n");
     }
     
-
-    hm_set_free(&set);
+    hm_map_free(&map);
 
     return ret_suc;
 }
 
 /* 解析 `tks ls` */
-enum ret cmd_ls(char* argv[]) {
+enum ret cmd_ls(int argc, char* argv[]) {
     enum ret ret = ret_suc;
 
     hm_arr tks;
@@ -113,14 +133,48 @@ enum ret cmd_ls(char* argv[]) {
         return ret;
     }
 
-    if (argv[1] == NULL) {
-        ret = cmd_ls_tags(&tks);
-    } else if (strcmp(argv[1], "--help") == 0) {
-        cmd_ls_help(stdout);
-    } else {
-        ret = cmd_ls_tag(&tks, argv[1]);
+    bool tags_show_info = false;
+    bool tag_show_info = false;
+    bool tag_show_all = false;
+
+    char opt;
+    char* tag = NULL;
+    while ((opt = getopt(argc, argv, ":iat:")) != -1) {
+        switch (opt) {
+            case 'i': tag_show_info = true; tags_show_info = true; break;
+            case 'a': tag_show_all = true; break;
+            case 't': tag = optarg; break;
+            case '?': {
+                printf("Unknown option [-%c]\n", optopt);
+                cmd_ls_help(stderr);
+                ret = ret_cmd;
+                goto clean;
+            }
+
+            case ':': {
+                printf("[-%c] missing argument\n", optopt);
+                cmd_ls_help(stderr);
+                ret = ret_cmd;
+                goto clean;
+            }
+        }
     }
 
+    if (optind < argc) {
+        printf("Unknown argument [%s]\n", argv[optind]);
+        cmd_ls_help(stderr);
+        ret = ret_cmd;
+        goto clean;
+    }
+
+    if (tag != NULL) {
+        cmd_ls_tag(&tks, tag, tag_show_all, tag_show_info);
+    } else {
+        cmd_ls_tags(&tks, tags_show_info);
+    }
+
+
+clean:
     hm_arr_free(&tks);
 
     return ret;

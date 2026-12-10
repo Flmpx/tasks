@@ -15,7 +15,7 @@ struct tk* tk_new() {
         return NULL;
     }
 
-    tk->content = tk->title = tk->tag = NULL;
+    tk->content = tk->tag = NULL;
     tk->create_time = tk->No = 0;
     tk->stat = tk_stat_ing;
 
@@ -30,7 +30,6 @@ void tk_free(struct tk* tk) {
         return;
     }
     
-    free(tk->title);
     free(tk->content);
     free(tk->tag);
     free(tk);

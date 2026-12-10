@@ -2,102 +2,44 @@
 #include "../../core/include/tk.h"
 #include "../include/crt.h"
 
-#include <hm_str.h>
-
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 /* 打印 `crt` 命令的帮助信息 */
 static void cmd_crt_help(FILE* out) {
-    fprintf(out, "Usage[crt]: tks crt [tag] [title|{null}] [content|{null}]\n");
-    fprintf(out, "                     tag -- the tag of new task\n");
-    fprintf(out, "                     title -- the title of new task\n");
-    fprintf(out, "                     content -- the content of new task\n");
+    fprintf(out, "Usage[crt]: tks crt [-t <tag>] [-c content]\n");
+    fprintf(out, "                    [-t <tag>] -- the tag of new task\n");
+    fprintf(out, "                    [-c <content>] -- the content of new task\n");
 }
 
-/**
- * 获取输入以指定字符为结束位置的字符串
- * 
- * @note - 返回字符串为动态分配, 需使用 `free()` 进行释放
- * 
- * @return - 异常返回 `NULL`
- */
-static char* get_s(char stop) {
-    hm_str str;
-    if (hm_str_init(&str) != hm_str_ret_suc) {
-        return NULL;
-    }
-
-    char ch;
-    while ((ch = getchar()) != stop) {
-        if (hm_str_append_ch(&str, ch) != hm_str_ret_suc) {
-            hm_str_free(&str);
-            return NULL;
-        }
-    }
-    
-    return hm_str_pop(&str);
-}
-
-/* 根据命令行内容或者输入的内容将新任务添加至 `任务数组 tks` */
-static enum ret cmd_crt_tag(hm_arr* tks, char* argv[]) {
-    enum ret ret = ret_suc;
-
+/* 构建 `tk` 并插入 `tks` */
+static enum ret insert(hm_arr* tks, const char* tag, const char* content) {
     struct tk* tk = tk_new();
     if (tk == NULL) {
         return ret_mem;
     }
 
-    const char* tag = argv[0];
     if ((tk->tag = strdup(tag)) == NULL) {
         tk_free(tk);
         return ret_mem;
     }
 
-    if (argv[1] != NULL) {
-        const char* title = argv[1];
-        if ((tk->title = strdup(title)) == NULL) {
-            tk_free(tk);
-            return ret_mem;
-        }
-        
-        if (argv[2] != NULL) {
-            const char* content = argv[2];
-            if ((tk->content = strdup(content)) == NULL) {
-                tk_free(tk);
-                return ret_mem;
-            }
-            
-        } else {
-            printf("Enter Tag: ");
-            if ((tk->content = get_s('\n')) == NULL) {
-                tk_free(tk);
-                return ret_mem;
-            }
-        }
-    } else {
-        printf("Enter  Tiltle: ");
-        if ((tk->title = get_s('\n')) == NULL) {
-            tk_free(tk);
-            return ret_mem;
-        }
-        
-        printf("Enter Content: ");
-        if ((tk->content = get_s('\n')) == NULL) {
-            tk_free(tk);
-            return ret_mem;
-        }
+    if ((tk->content = strdup(content)) == NULL) {
+        tk_free(tk);
+        return ret_mem;
     }
 
+    tk->create_time = time(NULL);
     tk->No = ++MAX_NO;
     tk->stat = tk_stat_ing;
-    tk->create_time = time(NULL);
 
     if (hm_arr_insert_head(tks, tk) != hm_arr_ret_suc) {
         tk_free(tk);
+        return ret_mem;
     }
 
-    ret = save(tks, TKS_FILE_DIR);
+    enum ret ret = save(tks, TKS_FILE_DIR);
     if (ret != ret_suc) {
         tk_free(tk);
         return ret;
@@ -106,8 +48,18 @@ static enum ret cmd_crt_tag(hm_arr* tks, char* argv[]) {
     return ret_suc;
 }
 
+/* 删除字符串中的换行符 */
+static void del_breakline(char* s) {
+    while (*s != '\0') {
+        if (*s == '\n' || *s == '\r') {
+            *s = ' ';
+        }
+        s++;
+    }
+}
+
 /* 解析 `tks crt` */
-enum ret cmd_crt(char* argv[]) {
+enum ret cmd_crt(int argc, char* argv[]) {
     enum ret ret = ret_suc;
     
     hm_arr tks;
@@ -118,16 +70,62 @@ enum ret cmd_crt(char* argv[]) {
     if (ret != ret_suc) {
         return ret;
     }
+    
+    char* tag = "default";
+    char* content = NULL;
 
-    if (argv[1] == NULL) {
-        cmd_crt_help(stderr);
-        ret = ret_cmd;
-    } else if (strcmp(argv[1], "--help") == 0) {
-        cmd_crt_help(stdout);
-    } else {
-        ret = cmd_crt_tag(&tks, argv + 1);
+    char opt;
+    while ((opt = getopt(argc, argv, ":t:c:")) != -1) {
+        switch (opt) {
+            case 't': tag = optarg; break;
+            case 'c': content = optarg; break;
+            case '?': {
+                printf("Unknown option [-%c]\n", optopt);
+                cmd_crt_help(stderr);
+                ret = ret_cmd;
+                goto clean;
+            }
+
+            case ':': {
+                printf("[-%c] missing argument\n", optopt);
+                cmd_crt_help(stderr);
+                ret = ret_cmd;
+                goto clean;
+            }
+        }
     }
 
+    if (optind < argc) {
+        printf("Unknown argument [%s]\n", argv[optind]);
+        cmd_crt_help(stderr);
+        ret = ret_cmd;
+        goto clean;
+    }
+
+    if (content == NULL) {
+        printf("Miss option [-c]\n");
+        cmd_crt_help(stderr);
+        ret = ret_cmd;
+        goto clean;
+    }
+
+    if (optind < argc) {
+        printf("Unknown argument [%s]\n", argv[optind]);
+        cmd_crt_help(stderr);
+        ret = ret_cmd;
+        goto clean;
+    }
+
+
+    /* tag 中不允许出现换行 */
+    del_breakline(tag);
+
+    ret = insert(&tks, tag, content);
+    if (ret != ret_suc) {
+        goto clean;
+    }
+
+clean:
     hm_arr_free(&tks);
 
     return ret;

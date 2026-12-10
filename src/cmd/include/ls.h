@@ -3,6 +3,6 @@
 
 #include "../../config.h"
 
-enum ret cmd_ls(char* argv[]);
+enum ret cmd_ls(int argc, char* argv[]);
 
 #endif

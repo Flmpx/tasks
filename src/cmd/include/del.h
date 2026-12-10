@@ -3,6 +3,6 @@
 
 #include "../../config.h"
 
-enum ret cmd_del(char* argv[]);
+enum ret cmd_del(int argc, char* argv[]);
 
 #endif
