@@ -2,11 +2,11 @@
 #define TKS_CONFIG_H
 
 #define TKS_VERSION_MAJOR 0
-#define TKS_VERSION_MINOR 1
+#define TKS_VERSION_MINOR 2
 #define TKS_VERSION_PATCH 0
 
 /* 版本信息 */
-#define TKS_VERSION "0.1.0"
+#define TKS_VERSION "0.2.0"
 
 /* 程序存储的JSON文件的版本 */
 #define TKS_JSON_VERSION 1
