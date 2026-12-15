@@ -30,3 +30,25 @@ git config --global url."git@github.com:".insteadOf "https://github.com/"
 ```bash
 git config --global --unset url."git@github.com:".insteadOf
 ```
+
+
+## 使用
+
+> 须确保没有 `tks` 的命令  
+
+在该项目根目录下输入下面的命令后即可使用    
+
+
+```bash
+echo >> ~/.bashrc && echo "alias tks=\"./bin/tks\"" >> ~/.bashrc
+```
+
+
+## 文档
+
+| 文档 | 链接 |
+| --- | --- |
+| **使用文档** | [docs/user.md](docs/user.md) | 
+
+
+
