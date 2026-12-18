@@ -16,20 +16,20 @@ enum ret get_long(const char* arg, long* l) {
     errno = 0;
     
     if (*endptr != '\0') {
-        return ret_ernum;
+        return ret_not_a_number;
     }
     
     if (errnm != 0) {
         if (errnm == ERANGE) {
-            return ret_nrange;
+            return ret_number_overflow;
         } else {
-            return ret_in;
+            return ret_internal_error;
         }
     }
     
     *l = tmp_l;
     
-    return ret_suc;
+    return ret_success;
 }
 
 /* 解析字符串为 `int` 类型整数 */
@@ -37,15 +37,15 @@ enum ret get_int(const char* arg, int* i) {
     long l;
     enum ret ret = get_long(arg, &l);
 
-    if (ret != ret_suc) {
+    if (ret != ret_success) {
         return ret;
     }
 
     if (l < INT_MIN || l > INT_MAX) {
-        return ret_nrange;
+        return ret_number_overflow;
     }
 
     *i = l;
 
-    return ret_suc;
+    return ret_success;
 }

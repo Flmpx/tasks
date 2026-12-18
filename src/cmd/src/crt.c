@@ -17,17 +17,17 @@ static void cmd_crt_help(FILE* out) {
 static enum ret insert(hm_arr* tks, const char* tag, const char* content) {
     struct tk* tk = tk_new();
     if (tk == NULL) {
-        return ret_mem;
+        return ret_alloc_failed;
     }
 
     if ((tk->tag = strdup(tag)) == NULL) {
         tk_free(tk);
-        return ret_mem;
+        return ret_alloc_failed;
     }
 
     if ((tk->content = strdup(content)) == NULL) {
         tk_free(tk);
-        return ret_mem;
+        return ret_alloc_failed;
     }
 
     tk->create_time = time(NULL);
@@ -36,16 +36,16 @@ static enum ret insert(hm_arr* tks, const char* tag, const char* content) {
 
     if (hm_arr_insert_head(tks, tk) != hm_arr_ret_suc) {
         tk_free(tk);
-        return ret_mem;
+        return ret_alloc_failed;
     }
 
     enum ret ret = save(tks, TKS_FILE_DIR);
-    if (ret != ret_suc) {
+    if (ret != ret_success) {
         tk_free(tk);
         return ret;
     }
 
-    return ret_suc;
+    return ret_success;
 }
 
 /* 删除字符串中的换行符 */
@@ -60,14 +60,14 @@ static void del_breakline(char* s) {
 
 /* 解析 `tks crt` */
 enum ret cmd_crt(int argc, char* argv[]) {
-    enum ret ret = ret_suc;
+    enum ret ret = ret_success;
     
     hm_arr tks;
     hm_arr_init_dynamic_grow(&tks, 0, (hm_free)tk_free);
 
     ret = load(&tks, TKS_FILE_DIR);
 
-    if (ret != ret_suc) {
+    if (ret != ret_success) {
         return ret;
     }
     
@@ -82,14 +82,14 @@ enum ret cmd_crt(int argc, char* argv[]) {
             case '?': {
                 printf("Unknown option [-%c]\n", optopt);
                 cmd_crt_help(stderr);
-                ret = ret_cmd;
+                ret = ret_invalid_command;
                 goto clean;
             }
 
             case ':': {
                 printf("[-%c] missing argument\n", optopt);
                 cmd_crt_help(stderr);
-                ret = ret_cmd;
+                ret = ret_invalid_command;
                 goto clean;
             }
         }
@@ -98,21 +98,21 @@ enum ret cmd_crt(int argc, char* argv[]) {
     if (optind < argc) {
         printf("Unknown argument [%s]\n", argv[optind]);
         cmd_crt_help(stderr);
-        ret = ret_cmd;
+        ret = ret_invalid_command;
         goto clean;
     }
 
     if (content == NULL) {
         printf("Miss option [-c]\n");
         cmd_crt_help(stderr);
-        ret = ret_cmd;
+        ret = ret_invalid_command;
         goto clean;
     }
 
     if (optind < argc) {
         printf("Unknown argument [%s]\n", argv[optind]);
         cmd_crt_help(stderr);
-        ret = ret_cmd;
+        ret = ret_invalid_command;
         goto clean;
     }
 
@@ -121,7 +121,7 @@ enum ret cmd_crt(int argc, char* argv[]) {
     del_breakline(tag);
 
     ret = insert(&tks, tag, content);
-    if (ret != ret_suc) {
+    if (ret != ret_success) {
         goto clean;
     }
 

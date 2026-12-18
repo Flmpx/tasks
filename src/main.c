@@ -22,7 +22,7 @@ void cmd_help(FILE* out) {
 }
 
 int main(int argc, char* argv[]) {
-    enum ret ret = ret_suc;
+    enum ret ret = ret_success;
 
     if (argv[1] == NULL) {
         cmd_help(stderr);
@@ -51,7 +51,7 @@ int main(int argc, char* argv[]) {
         exit(EXIT_FAILURE);
     }
 
-    if (ret != ret_suc) {
+    if (ret != ret_success) {
         fprintf(stderr, COLOR_RED "Error: %s" COLOR_RESET "\n", get_error_s(ret));
         exit(EXIT_FAILURE);
     } else {

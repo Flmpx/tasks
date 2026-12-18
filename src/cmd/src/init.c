@@ -11,16 +11,16 @@
 enum ret cmd_init() {
     errno = 0;
     if (mkdir("./.tasks", 0775) == -1 && errno != EEXIST) {
-        return ret_cdir;
+        return ret_dir_create_failed;
     }
 
     errno = 0;
     FILE* fout = fopen(TKS_FILE_DIR, "wx");
     if (fout == NULL) {
         if (errno == EEXIST) {
-            return ret_cex;
+            return ret_file_exists;
         } else {
-            return ret_in;
+            return ret_internal_error;
         }
     }
 

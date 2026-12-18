@@ -21,7 +21,7 @@ struct tk* tks_get(hm_arr* tks, int No) {
 /**
  * 通过 `序号 No` 删除 `任务数组 tks` 中的任务
  * 
- * @return - 若不存在, 则返回 `ret_nono`
+ * @return - 若不存在, 则返回 `ret_task_not_found`
  */
 enum ret tks_del(hm_arr* tks, int No) {
     size_t tks_size = hm_arr_size(tks);
@@ -30,11 +30,11 @@ enum ret tks_del(hm_arr* tks, int No) {
         if (tk->No == No) {
             hm_arr_del(tks, i);
 
-            return ret_suc;
+            return ret_success;
         }
     }
 
-    return ret_nono;
+    return ret_task_not_found;
 }
 
 /**

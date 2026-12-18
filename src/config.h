@@ -14,20 +14,20 @@
 
 /* 函数返回值 */
 enum ret {
-    ret_suc     = 0,        /* 无事发生 */
-    ret_mem     = 1,        /* 内存分配失败 */
-    ret_nono    = 2,        /* 任务编号不存在 */
-    ret_np      = 3,        /* 传入空指针 */
-    ret_notag   = 4,        /* 标签不存在 */
-    ret_ver     = 5,        /* 版本兼容性问题 */
-    ret_de      = 6,        /* 数据异常 */
-    ret_in      = 7,        /* 内部错误 */
-    ret_cmd     = 8,        /* 命令错误 */
-    ret_es      = 9,        /* 字符串为空 */
-    ret_cdir    = 10,       /* 初始化时创建目录失败 */
-    ret_cex     = 11,       /* 初始化时文件已经存在 */
-    ret_ernum   = 12,       /* 输入的不是数字 */
-    ret_nrange  = 13,       /* 输入的数字溢出 */
+    ret_success             = 0,        /* 无事发生 */
+    ret_alloc_failed        = 1,        /* 内存分配失败 */
+    ret_task_not_found      = 2,        /* 任务编号不存在 */
+    ret_null_pointer        = 3,        /* 传入空指针 */
+    ret_tag_not_found       = 4,        /* 标签不存在 */
+    ret_version_mismatch    = 5,        /* 版本兼容性问题 */
+    ret_data_error          = 6,        /* 数据异常 */
+    ret_internal_error      = 7,        /* 内部错误 */
+    ret_invalid_command     = 8,        /* 命令错误 */
+    ret_empty_string        = 9,        /* 字符串为空 */
+    ret_dir_create_failed   = 10,       /* 创建目录失败 */
+    ret_file_exists         = 11,       /* 文件已经存在 */
+    ret_not_a_number        = 12,       /* 输入的不是数字 */
+    ret_number_overflow     = 13,       /* 输入的数字溢出 */
 };
 
 /* 颜色 */
