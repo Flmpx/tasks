@@ -8,9 +8,9 @@
 
 /* 打印 `crt` 命令的帮助信息 */
 static void cmd_crt_help(FILE* out) {
-    fprintf(out, "Usage[crt]: tks crt [-t <tag>] [-c content]\n");
-    fprintf(out, "                    [-t <tag>] -- the tag of new task\n");
-    fprintf(out, "                    [-c <content>] -- the content of new task\n");
+    fprintf(out, "Usage[crt]: tks crt [-t <tag>] [-c <content>]\n");
+    fprintf(out, "                    [-t <tag>] -- the tag of the new task\n");
+    fprintf(out, "                    [-c <content>] -- the content of the new task\n");
 }
 
 /* 构建 `tk` 并插入 `tks` */

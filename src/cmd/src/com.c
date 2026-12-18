@@ -13,7 +13,7 @@
 /* 打印 `com` 的帮助信息 */
 static void cmd_com_help(FILE* out) {
     fprintf(out, "Usage[com]: tks com [-n <No>]\n");
-    fprintf(out, "                    [-n <No>] -- the unique number of a task\n");
+    fprintf(out, "                    [-n <No>] -- the unique number of the task\n");
 }
 
 /* 将指定 `序号 No` 任务的状态改成 `已完成` */

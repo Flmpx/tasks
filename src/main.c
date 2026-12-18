@@ -13,12 +13,12 @@
 
 void cmd_help(FILE* out) {
     fprintf(out, "Usage: tks [ls|del|init|crt|com|uncom]\n");
-    fprintf(out, "            init -- initial the data\n");
+    fprintf(out, "            init -- initialize the data\n");
     fprintf(out, "            ls -- list all tags or tasks\n");
-    fprintf(out, "            crt -- crt a task\n");
+    fprintf(out, "            crt -- create a task\n");
     fprintf(out, "            com -- change a task's status to `complete`\n");
     fprintf(out, "            uncom -- change a task's status to `ing`\n");
-    fprintf(out, "            del -- del a task\n");
+    fprintf(out, "            del -- delete a task\n");
 }
 
 int main(int argc, char* argv[]) {

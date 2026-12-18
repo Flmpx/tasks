@@ -26,9 +26,9 @@ static size_t hash(const void* ptr) {
 /* 打印 `ls` 的帮助信息 */
 static void cmd_ls_help(FILE* out) {
     fprintf(out, "Usage[ls]: tks ls [-t <tag> [-a]] [-i]\n");
-    fprintf(out, "                  -i -- print basic info when list tags or tasks of tag\n");
-    fprintf(out, "                  [-t <tag>] -- list uncomplet tasks of tag\n");
-    fprintf(out, "                  [-a] -- list all tasks(with complete) of tag\n");
+    fprintf(out, "                  -i -- print basic info when listing tags or tasks\n");
+    fprintf(out, "                  [-t <tag>] -- list unfinished tasks of the tag\n");
+    fprintf(out, "                  [-a] -- list all tasks (including completed ones) of the tag\n");
 }
 
 /* 显示指定标签的所有任务 (包括 `已完成` 和 `未完成`) */

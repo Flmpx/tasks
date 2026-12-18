@@ -13,7 +13,7 @@
 /* 打印 `uncom` 的帮助信息 */
 static void cmd_uncom_help(FILE* out) {
     fprintf(out, "Usage[uncom]: tks uncom [-n <No>]\n");
-    fprintf(out, "                        [-n <No>] -- the unique number of a task\n");
+    fprintf(out, "                        [-n <No>] -- the unique number of the task\n");
 }
 
 /* 将指定 `序号 No` 任务的状态改成 `未完成` */
