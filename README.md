@@ -3,6 +3,17 @@
 > 存储任务于 `.tasks` 文件夹
 
 
+## 功能
+
+| 子命令 | 功能 |
+| --- | --- |
+| `ls` | 查看任务 |
+| `crt` | 创建任务 |
+| `com` | 任务完成 |
+| `uncom` | 任务未完成 |
+| `del` | 删除任务 |
+
+
 
 ## 构建
 
@@ -38,11 +49,11 @@ git config --global --unset url."git@github.com:".insteadOf
 
 在该项目根目录下输入下面的命令后即可使用    
 
-
 ```bash
-echo >> ~/.bashrc && echo "alias tks=\"./bin/tks\"" >> ~/.bashrc
+echo >> ~/.bashrc && echo "alias tks=\"$(pwd)/bin/tks\"" >> ~/.bashrc && . ~/.bashrc
 ```
 
+> 
 
 ## 文档
 
